@@ -23,17 +23,33 @@ async function ensureGatewaySession(env) {
     }),
   });
 
+  const rawText = await loginRes.text();
+
   if (!loginRes.ok) {
-    const text = await loginRes.text();
-    throw new Error(`Gateway login failed (${loginRes.status}): ${text.slice(0, 400)}`);
+    throw new Error(`Gateway login failed (${loginRes.status}): ${rawText.slice(0, 400)}`);
+  }
+
+  let sessionId = null;
+
+  try {
+    const parsed = JSON.parse(rawText);
+    sessionId =
+      parsed?.response?.sessionID ||
+      parsed?.sessionID ||
+      null;
+  } catch (_) {
   }
 
   const setCookie = loginRes.headers.get("set-cookie");
-  if (!setCookie) {
-    throw new Error("Gateway login succeeded, but no set-cookie header was returned.");
+
+  if (setCookie) {
+    gatewaySessionCookie = setCookie.split(";")[0];
+  } else if (sessionId) {
+    gatewaySessionCookie = `sessionID=${sessionId}`;
+  } else {
+    throw new Error("Gateway login succeeded, but neither set-cookie nor sessionID was returned.");
   }
 
-  gatewaySessionCookie = setCookie.split(";")[0];
   gatewaySessionAt = now;
   return gatewaySessionCookie;
 }
