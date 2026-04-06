@@ -6,16 +6,16 @@ let gatewaySessionAt = 0;
 async function ensureGatewaySession(env) {
   const now = Date.now();
 
-  if (gatewaySessionCookie && (now - gatewaySessionAt) < 12 * 60 * 1000) {
+  if (gatewaySessionCookie && now - gatewaySessionAt < 12 * 60 * 1000) {
     return gatewaySessionCookie;
   }
 
-  const loginUrl = `${env.GATEWAY_BASE_URL}/login`;
+  const loginUrl = `${env.GATEWAY_BASE_URL}/api/session`;
   const loginRes = await fetch(loginUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json, text/plain, */*",
+      "Accept": "application/json",
     },
     body: JSON.stringify({
       username: env.GATEWAY_USERNAME,
@@ -40,23 +40,24 @@ async function ensureGatewaySession(env) {
 
 async function fetchGatewayRoutes(env) {
   const url = `${env.GATEWAY_BASE_URL}/api/gateway/${env.GATEWAY_ID}/routes?page=1&pageSize=100`;
-  const cookie = await ensureGatewaySession(env);
+  let cookie = await ensureGatewaySession(env);
 
   let response = await fetch(url, {
     headers: {
-      "Cookie": cookie,
-      "Accept": "application/json",
+      Cookie: cookie,
+      Accept: "application/json",
     },
   });
 
   if (response.status === 401 || response.status === 403) {
     gatewaySessionCookie = null;
     gatewaySessionAt = 0;
-    const freshCookie = await ensureGatewaySession(env);
+
+    cookie = await ensureGatewaySession(env);
     response = await fetch(url, {
       headers: {
-        "Cookie": freshCookie,
-        "Accept": "application/json",
+        Cookie: cookie,
+        Accept: "application/json",
       },
     });
   }
@@ -104,9 +105,12 @@ export async function onRequestGet(context) {
   const { env } = context;
 
   if (!env.GATEWAY_BASE_URL || !env.GATEWAY_ID || !env.GATEWAY_USERNAME || !env.GATEWAY_PASSWORD) {
-    return json({
-      error: "Gateway settings are missing. Add GATEWAY_BASE_URL, GATEWAY_ID, GATEWAY_USERNAME, and GATEWAY_PASSWORD in Cloudflare Pages settings."
-    }, 500);
+    return json(
+      {
+        error: "Gateway settings are missing. Add GATEWAY_BASE_URL, GATEWAY_ID, GATEWAY_USERNAME, and GATEWAY_PASSWORD in Cloudflare Pages settings.",
+      },
+      500
+    );
   }
 
   try {
@@ -122,9 +126,10 @@ export async function onRequestGet(context) {
         await env.DB.prepare(`
           INSERT INTO route_logs (route_id, route_name, payload)
           VALUES (?, ?, ?)
-        `).bind(routeId, routeName, JSON.stringify(route)).run();
-      } catch (error) {
-        // log insertion failure should not block the API response
+        `)
+          .bind(routeId, routeName, JSON.stringify(route))
+          .run();
+      } catch (_) {
       }
     }
 
@@ -141,9 +146,12 @@ export async function onRequestGet(context) {
       raw: payload,
     });
   } catch (error) {
-    return json({
-      error: "Failed to fetch routes from gateway.",
-      details: String(error.message || error),
-    }, 500);
+    return json(
+      {
+        error: "Failed to fetch routes from gateway.",
+        details: String(error.message || error),
+      },
+      500
+    );
   }
 }
