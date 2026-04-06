@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haivision Monitor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="background-glow bg-1"></div>
+  <div class="background-glow bg-2"></div>
+  <div class="background-glow bg-3"></div>
+
+  <main class="app-shell">
+    <section id="loginView" class="auth-wrap">
+      <div class="glass-card auth-card">
+        <div class="brand-row">
+          <div class="brand-mark">HM</div>
+          <div>
+            <p class="eyebrow">Secure Monitoring</p>
+            <h1>Haivision Dashboard</h1>
+          </div>
+        </div>
+
+        <p class="subtle-text">
+          Sign in to access route monitoring, live status, and raw gateway responses.
+        </p>
+
+        <form id="loginForm" class="auth-form">
+          <label>
+            <span>Email</span>
+            <input id="email" name="email" type="email" autocomplete="username" required />
+          </label>
+
+          <label>
+            <span>Password</span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+
+          <button id="loginBtn" class="primary-btn" type="submit">Sign In</button>
+          <p id="loginError" class="error-text hidden"></p>
+        </form>
+
+        <div class="hint-box">
+          <p>Dashboard users are stored in D1.</p>
+          <p>Gateway credentials stay in Cloudflare secrets.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="dashboard hidden">
+      <header class="topbar glass-card">
+        <div>
+          <p class="eyebrow">Live Monitor</p>
+          <h2>Gateway Routes Overview</h2>
+        </div>
+
+        <div class="topbar-right">
+          <div class="user-chip">
+            <span id="userEmail">-</span>
+            <small id="userRole">-</small>
+          </div>
+
+          <button id="refreshBtn" class="secondary-btn">Refresh Now</button>
+          <button id="logoutBtn" class="ghost-btn">Logout</button>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="glass-card stat-card">
+          <p class="stat-label">Total Routes</p>
+          <h3 id="totalRoutes">0</h3>
+        </article>
+
+        <article class="glass-card stat-card">
+          <p class="stat-label">Total Destinations</p>
+          <h3 id="totalDestinations">0</h3>
+        </article>
+
+        <article class="glass-card stat-card">
+          <p class="stat-label">Last Fetch</p>
+          <h3 id="lastFetch">-</h3>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="glass-card panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Routes</p>
+              <h3>Live Route Cards</h3>
+            </div>
+            <span class="pill">Auto refresh: 5s</span>
+          </div>
+          <div id="routesGrid" class="routes-grid"></div>
+        </div>
+
+        <div class="glass-card panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Raw JSON</p>
+              <h3>Gateway Response</h3>
+            </div>
+          </div>
+          <pre id="rawOutput" class="raw-output"></pre>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

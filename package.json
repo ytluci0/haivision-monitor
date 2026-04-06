@@ -1,0 +1,10 @@
+{
+  "name": "haivision-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Pages + Functions Haivision monitoring dashboard",
+  "scripts": {
+    "dev": "wrangler pages dev public --d1 DB=haivision-db",
+    "deploy": "wrangler pages deploy public --project-name haivision-monitor"
+  }
+}
